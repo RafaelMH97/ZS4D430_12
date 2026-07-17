@@ -1,4 +1,9 @@
-@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AbapCatalog: {
+   dataMaintenance: #RESTRICTED,
+   viewEnhancementCategory: [#PROJECTION_LIST],
+   extensibility.dataSources: [ 'Employee' ],
+   extensibility.elementSuffix: 'ZEM'
+}
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Employee (Consumption)'
 @Metadata.ignorePropagatedAnnotations: true
@@ -7,13 +12,13 @@
     sizeCategory:   #M,
     dataClass:      #MASTER
 }
+@Metadata.allowExtensions: true
 define view entity Z12_C_EmployeeQueryP
   with parameters
     p_target_curr : /dmo/currency_code,
-    @EndUserText.label: 'Date of evaluation'
     @Environment.systemField: #SYSTEM_DATE
     p_date        : abap.dats
-  as select from Z12_R_Employee
+  as select from Z12_R_Employee as Employee
 {
   key EmployeeId,
       FirstName,
@@ -29,14 +34,13 @@ define view entity Z12_C_EmployeeQueryP
                          _Department._Assistant.LastName,
                          1 )    as AssistantName,
 
-      @EndUserText.label: 'Employee Role'
+
       case EmployeeId
         when _Department.DepartmentHead     then 'H'
         when _Department.DepartmentAssistant then 'A'
         else ' '
       end                       as EmployeeRole,
 
-      @EndUserText.label: 'Annual Salary'
       @Semantics.amount.currencyCode: 'CurrencyCode'
       currency_conversion( amount=> AnnualSalary,
                            source_currency => CurrencyCode,
@@ -44,7 +48,6 @@ define view entity Z12_C_EmployeeQueryP
                            exchange_rate_date => $parameters.p_date
                          )      as AnnualSalaryConverted,
 
-      @EndUserText.label: 'Monthly Salary'
       @Semantics.amount.currencyCode: 'CurrencyCode'
       cast( $projection.AnnualSalaryConverted as abap.fltp )
       / 12.0                    as MonthlySalaryConverted,

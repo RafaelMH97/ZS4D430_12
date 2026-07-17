@@ -1,0 +1,15 @@
+@EndUserText.label: 'Department (Access Control)'
+@MappingRole: true
+define role Z12_R_DEPARTMENT {
+    grant 
+        select
+            on
+                Z12_R_DEPARTMENT
+                    where
+                        ( Id ) 
+                        = aspect pfcg_auth(
+                         /LRN/DPMNT, // Z12DPMNT 
+                         /LRN/DPMNT, // Z12DPMNT
+                        ACTVT = '03');
+                        
+}
